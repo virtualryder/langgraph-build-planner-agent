@@ -112,16 +112,16 @@ def build_graph(llm: Optional[ChatOpenAI] = None) -> StateGraph:
     )
 
 
-def run_phase1(
+def stream_phase1(
     graph,
     raw_idea: str,
     thread_id: str = "default",
-) -> PlannerState:
+):
     """
-    Run Phase 1 (discovery through architecture options).
-    Stops at the human interrupt before architecture_review.
+    Stream Phase 1 node-by-node, yielding (node_name, state) after each node.
 
-    Returns state at interrupt point.
+    Stops at the human interrupt before architecture_review.
+    The caller captures the last yielded state as the phase1 result.
     """
     config = {"configurable": {"thread_id": thread_id}}
     initial_state: PlannerState = {
@@ -130,27 +130,26 @@ def run_phase1(
         "market_findings": [],
         "messages": [],
     }
-    # Stream until interrupt
-    for event in graph.stream(initial_state, config=config, stream_mode="values"):
-        state = event
-    return state
+    for event in graph.stream(initial_state, config=config, stream_mode="updates"):
+        node_name = next(iter(event))
+        state = graph.get_state(config).values
+        yield node_name, state
 
 
-def run_phase2(
+def stream_phase2(
     graph,
     chosen_architecture_id: str,
     reviewer_notes: str = "",
     thread_id: str = "default",
-) -> PlannerState:
+):
     """
-    Resume after human picks an architecture.
-    Injects the choice into state and runs Phase 2 to completion.
+    Resume after human picks an architecture, streaming node-by-node.
 
-    Returns final state with all artifacts.
+    Yields (node_name, state) after each node until the graph completes.
+    The caller captures the last yielded state as the final result.
     """
     config = {"configurable": {"thread_id": thread_id}}
 
-    # Inject human decision into state
     graph.update_state(
         config,
         {
@@ -161,9 +160,28 @@ def run_phase2(
         as_node="architecture_review",
     )
 
-    # Resume from interrupt
-    final_state = None
-    for event in graph.stream(None, config=config, stream_mode="values"):
-        final_state = event
+    for event in graph.stream(None, config=config, stream_mode="updates"):
+        node_name = next(iter(event))
+        state = graph.get_state(config).values
+        yield node_name, state
 
-    return final_state
+
+def run_phase1(graph, raw_idea: str, thread_id: str = "default") -> PlannerState:
+    """Non-streaming convenience wrapper (used by tests)."""
+    state = None
+    for _, state in stream_phase1(graph, raw_idea, thread_id):
+        pass
+    return state
+
+
+def run_phase2(
+    graph,
+    chosen_architecture_id: str,
+    reviewer_notes: str = "",
+    thread_id: str = "default",
+) -> PlannerState:
+    """Non-streaming convenience wrapper (used by tests)."""
+    state = None
+    for _, state in stream_phase2(graph, chosen_architecture_id, reviewer_notes, thread_id):
+        pass
+    return state

@@ -86,6 +86,51 @@ def get_graph():
     return st.session_state.graph
 
 
+# Friendly labels and brief summaries for each agent node
+_NODE_LABEL = {
+    "discovery_agent":       "Customer discovery",
+    "market_research_agent": "Market research",
+    "requirements_agent":    "User stories & requirements",
+    "architecture_agent":    "Architecture options",
+    "architecture_review":   "Architecture review",
+    "data_agent":            "Data & API mapping",
+    "risk_agent":            "Risk & assumption register",
+    "delivery_agent":        "Sprint plan & team composition",
+    "output_agent":          "Assembling engagement package",
+}
+
+
+def _node_summary(node_name: str, state: dict) -> str:
+    """Return a one-line summary of what the node produced."""
+    if node_name == "discovery_agent":
+        p = state.get("customer_profile", {})
+        agency = p.get("agency_name", "")
+        budget = p.get("budget_range", "")
+        return f"{agency} | Budget: {budget}" if agency else ""
+    if node_name == "market_research_agent":
+        n = len(state.get("market_findings", []))
+        return f"{n} findings" if n else ""
+    if node_name == "requirements_agent":
+        n = len(state.get("user_stories", []))
+        return f"{n} user stories" if n else ""
+    if node_name == "architecture_agent":
+        n = len(state.get("architecture_options", []))
+        return f"{n} options generated" if n else ""
+    if node_name == "data_agent":
+        n = len(state.get("data_sources", []))
+        return f"{n} data sources mapped" if n else ""
+    if node_name == "risk_agent":
+        r = len(state.get("risks", []))
+        a = len(state.get("assumptions", []))
+        return f"{r} risks | {a} assumptions" if r or a else ""
+    if node_name == "delivery_agent":
+        n = len(state.get("sprint_plan", []))
+        return f"{n} sprints planned" if n else ""
+    if node_name == "output_agent":
+        return "package ready"
+    return ""
+
+
 SAMPLE_IDEA = """Bay State Department of Social Services wants to build an AI assistant
 for their 1,200 benefits eligibility workers who process SNAP, Medicaid, and
 unemployment insurance cases.
@@ -143,14 +188,24 @@ if st.session_state.step >= 1:
             st.session_state.phase1_state = None
             st.session_state.phase2_state = None
 
-            with st.spinner("Running Phase 1 agents (discovery → market research → requirements → architecture)..."):
+            with st.status("Running Phase 1...", expanded=True) as status:
                 try:
-                    from graph.graph import run_phase1
+                    from graph.graph import stream_phase1
                     graph = get_graph()
-                    state = run_phase1(graph, raw_idea.strip(), st.session_state.thread_id)
-                    st.session_state.phase1_state = state
+                    final_state = None
+                    for node_name, state in stream_phase1(
+                        graph, raw_idea.strip(), st.session_state.thread_id
+                    ):
+                        label = _NODE_LABEL.get(node_name, node_name)
+                        summary = _node_summary(node_name, state)
+                        detail = f" — {summary}" if summary else ""
+                        st.write(f"✓ {label}{detail}")
+                        final_state = state
+                    status.update(label="Phase 1 complete", state="complete", expanded=False)
+                    st.session_state.phase1_state = final_state
                     st.rerun()
                 except Exception as e:
+                    status.update(label="Phase 1 failed", state="error")
                     st.error(f"Phase 1 failed: {e}")
                     st.session_state.step = 1
 
@@ -298,21 +353,27 @@ if st.session_state.step >= 2 and st.session_state.phase1_state:
             type="primary",
         ):
             st.session_state.step = 4
-            with st.spinner(
-                "Running Phase 2 (data mapping → risk register → sprint plan → output artifacts)..."
-            ):
+            with st.status("Running Phase 2...", expanded=True) as status:
                 try:
-                    from graph.graph import run_phase2
+                    from graph.graph import stream_phase2
                     graph = get_graph()
-                    final_state = run_phase2(
+                    final_state = None
+                    for node_name, state in stream_phase2(
                         graph,
                         chosen_id,
                         reviewer_notes,
                         st.session_state.thread_id,
-                    )
+                    ):
+                        label = _NODE_LABEL.get(node_name, node_name)
+                        summary = _node_summary(node_name, state)
+                        detail = f" — {summary}" if summary else ""
+                        st.write(f"✓ {label}{detail}")
+                        final_state = state
+                    status.update(label="Engagement package ready", state="complete", expanded=False)
                     st.session_state.phase2_state = final_state
                     st.rerun()
                 except Exception as e:
+                    status.update(label="Phase 2 failed", state="error")
                     st.error(f"Phase 2 failed: {e}")
                     st.session_state.step = 2
 
