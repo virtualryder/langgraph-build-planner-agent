@@ -104,6 +104,8 @@ The included sample scenario: **Bay State Department of Social Services**
 
 ## Quick Start
 
+### Local
+
 ```bash
 cd 05-build-planner-agent
 pip install -r requirements.txt
@@ -112,6 +114,18 @@ cp .env.example .env
 
 streamlit run app.py
 ```
+
+### Deploy to Railway
+
+1. Push this repo to GitHub (the `.streamlit/config.toml` and `Procfile` are already included).
+2. Create a new Railway project → **Deploy from GitHub repo** → select this repo.
+3. In Railway → **Variables**, add:
+   - `OPENAI_API_KEY` — required
+   - `TAVILY_API_KEY` — optional (enables live market research)
+   - `LANGCHAIN_API_KEY` — optional (enables LangSmith tracing)
+4. Railway auto-detects the `Procfile` and starts Streamlit on the assigned port.
+
+> **Note on ChromaDB:** Railway's filesystem is ephemeral. On each cold start the vector store re-ingests the bundled knowledge base (takes ~10 seconds on first query). No data is lost because all source documents are committed to the repo.
 
 **Without Tavily:** Market research uses realistic simulated findings (6 curated case studies + vendor data). No degradation in demo quality.
 
