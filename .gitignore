@@ -5,5 +5,6 @@ __pycache__/
 .pytest_cache/
 data/.chroma_db/
 data/uploads/
+data/engagements.db
 *.log
 .DS_Store

@@ -16,7 +16,10 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from pathlib import Path
 
+from utils.db import init_db, save_engagement, list_engagements, load_engagement, delete_engagement
+
 load_dotenv()
+init_db()
 
 # ─── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -44,6 +47,30 @@ with st.sidebar:
     st.caption("✅ Executive brief & full PRD")
     st.divider()
     st.caption("Powered by LangGraph + GPT-4o + Tavily")
+
+    # ── Saved engagements ─────────────────────────────────────────────────────
+    st.divider()
+    st.caption("**Saved Engagements**")
+    saved = list_engagements()
+    if not saved:
+        st.caption("_No saved engagements yet._")
+    else:
+        for eng in saved:
+            date = eng["created_at"][:10]
+            cols = st.columns([5, 2, 1])
+            cols[0].caption(f"**{eng['agency_name']}**  \n{date}")
+            if cols[1].button("Load", key=f"load_{eng['id']}", use_container_width=True):
+                rec = load_engagement(eng["id"])
+                if rec:
+                    st.session_state.phase1_state = rec["state"]
+                    st.session_state.phase2_state = rec["state"]
+                    st.session_state["raw_idea"] = rec["raw_idea"]
+                    st.session_state.thread_id = rec["thread_id"]
+                    st.session_state.step = 4
+                    st.rerun()
+            if cols[2].button("✕", key=f"del_{eng['id']}", use_container_width=True):
+                delete_engagement(eng["id"])
+                st.rerun()
 
 
 # ─── Session state initialization ─────────────────────────────────────────────
@@ -334,6 +361,7 @@ if st.session_state.step >= 2 and st.session_state.phase1_state:
         if st.button(
             f"▶ Run Phase 2 with {chosen_id} — Generate Sprint Plan & Artifacts",
             type="primary",
+            disabled=bool(st.session_state.phase2_state),
         ):
             st.session_state.step = 4
             with st.status("Running Phase 2...", expanded=True) as status:
@@ -354,6 +382,13 @@ if st.session_state.step >= 2 and st.session_state.phase1_state:
                         final_state = state
                     status.update(label="Engagement package ready", state="complete", expanded=False)
                     st.session_state.phase2_state = final_state
+                    agency = (final_state.get("customer_profile") or {}).get("agency_name", "Unknown Agency")
+                    save_engagement(
+                        agency_name=agency,
+                        thread_id=st.session_state.thread_id,
+                        raw_idea=st.session_state.get("raw_idea", ""),
+                        state=final_state,
+                    )
                     st.rerun()
                 except Exception as e:
                     status.update(label="Phase 2 failed", state="error")

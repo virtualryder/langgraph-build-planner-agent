@@ -123,7 +123,18 @@ streamlit run app.py
    - `OPENAI_API_KEY` — required
    - `TAVILY_API_KEY` — optional (enables live market research)
    - `LANGCHAIN_API_KEY` — optional (enables LangSmith tracing)
+   - `DB_PATH` — set to `/data/engagements.db` after adding a volume (see below)
 4. Railway auto-detects the `Procfile` and starts Streamlit on the assigned port.
+
+#### Persistent engagement storage (Railway Volume)
+
+Saved engagements are stored in SQLite. To persist them across deploys:
+
+1. In your Railway project → **Volumes** → **Add Volume**
+2. Set the mount path to `/data`
+3. Add env var `DB_PATH=/data/engagements.db`
+
+Without a volume, engagements save fine within a session but are cleared on redeploy. Locally, they save to `data/engagements.db` automatically.
 
 > **Note on ChromaDB:** Railway's filesystem is ephemeral. On each cold start the vector store re-ingests the bundled knowledge base (takes ~10 seconds on first query). No data is lost because all source documents are committed to the repo.
 
