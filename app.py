@@ -32,24 +32,6 @@ with st.sidebar:
     st.caption("Government AI Engagement Accelerator")
     st.divider()
 
-    api_key = st.text_input(
-        "OpenAI API Key",
-        value=os.getenv("OPENAI_API_KEY", ""),
-        type="password",
-        help="Required to run the agents",
-    )
-    if api_key:
-        os.environ["OPENAI_API_KEY"] = api_key
-
-    tavily_key = st.text_input(
-        "Tavily API Key (optional)",
-        value=os.getenv("TAVILY_API_KEY", ""),
-        type="password",
-        help="For live market research. Without this, uses simulated research.",
-    )
-    if tavily_key:
-        os.environ["TAVILY_API_KEY"] = tavily_key
-
     st.divider()
     st.caption("**What this tool produces:**")
     st.caption("✅ Customer profile & discovery")
@@ -161,25 +143,24 @@ if st.session_state.step >= 1:
             "Describe the customer problem and context",
             height=200,
             placeholder="Describe the agency, the problem they're trying to solve, any known constraints (budget, timeline, compliance requirements, existing systems)...",
-            value=st.session_state.get("raw_idea", ""),
             key="raw_idea_input",
         )
     with col2:
         st.markdown("**Quick start:**")
         if st.button("Load Bay State DSS Example", use_container_width=True):
-            st.session_state["raw_idea"] = SAMPLE_IDEA
+            st.session_state["raw_idea_input"] = SAMPLE_IDEA
             st.rerun()
 
         # Try to load from file
         sample_path = Path("data/sample_engagements/bay_state_dss_engagement.txt")
         if sample_path.exists():
             if st.button("Load Full Engagement Brief", use_container_width=True):
-                st.session_state["raw_idea"] = sample_path.read_text()
+                st.session_state["raw_idea_input"] = sample_path.read_text()
                 st.rerun()
 
-    raw_idea = st.session_state.get("raw_idea", raw_idea)
-
-    if st.button("▶ Run Phase 1 — Discover & Architect", type="primary", disabled=not api_key):
+    if not os.getenv("OPENAI_API_KEY"):
+        st.warning("OPENAI_API_KEY environment variable is not set.")
+    if st.button("▶ Run Phase 1 — Discover & Architect", type="primary", disabled=not os.getenv("OPENAI_API_KEY")):
         if not raw_idea.strip():
             st.error("Please describe the engagement before running.")
         else:
@@ -518,7 +499,7 @@ if st.session_state.step >= 4 and st.session_state.phase2_state:
     # ── Start Over ────────────────────────────────────────────────────────────
     st.divider()
     if st.button("🔄 Start New Engagement", use_container_width=True):
-        for key in ["step", "phase1_state", "phase2_state", "graph", "thread_id", "raw_idea"]:
+        for key in ["step", "phase1_state", "phase2_state", "graph", "thread_id", "raw_idea_input"]:
             if key in st.session_state:
                 del st.session_state[key]
         st.rerun()
