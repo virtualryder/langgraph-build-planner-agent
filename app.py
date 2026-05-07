@@ -143,19 +143,21 @@ if st.session_state.step >= 1:
             "Describe the customer problem and context",
             height=200,
             placeholder="Describe the agency, the problem they're trying to solve, any known constraints (budget, timeline, compliance requirements, existing systems)...",
-            key="raw_idea_input",
+            value=st.session_state.get("raw_idea", ""),
         )
+    # Persist whatever is currently in the box so it survives reruns
+    st.session_state["raw_idea"] = raw_idea
     with col2:
         st.markdown("**Quick start:**")
         if st.button("Load Bay State DSS Example", use_container_width=True):
-            st.session_state["raw_idea_input"] = SAMPLE_IDEA
+            st.session_state["raw_idea"] = SAMPLE_IDEA
             st.rerun()
 
         # Try to load from file
         sample_path = Path("data/sample_engagements/bay_state_dss_engagement.txt")
         if sample_path.exists():
             if st.button("Load Full Engagement Brief", use_container_width=True):
-                st.session_state["raw_idea_input"] = sample_path.read_text()
+                st.session_state["raw_idea"] = sample_path.read_text()
                 st.rerun()
 
     if not os.getenv("OPENAI_API_KEY"):
@@ -499,7 +501,7 @@ if st.session_state.step >= 4 and st.session_state.phase2_state:
     # ── Start Over ────────────────────────────────────────────────────────────
     st.divider()
     if st.button("🔄 Start New Engagement", use_container_width=True):
-        for key in ["step", "phase1_state", "phase2_state", "graph", "thread_id", "raw_idea_input"]:
+        for key in ["step", "phase1_state", "phase2_state", "graph", "thread_id", "raw_idea"]:
             if key in st.session_state:
                 del st.session_state[key]
         st.rerun()
