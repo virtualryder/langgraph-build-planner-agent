@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+data/.chroma_db/
+data/uploads/
+*.log
+.DS_Store

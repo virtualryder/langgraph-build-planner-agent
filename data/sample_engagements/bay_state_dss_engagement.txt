@@ -1,0 +1,144 @@
+ENGAGEMENT BRIEF
+Bay State Department of Social Services (Bay State DSS)
+AI Benefits Assistant for Eligibility Workers
+
+DATE: Q1 2025
+ACCOUNT EXECUTIVE: TBD
+OPPORTUNITY TYPE: New logo — state government digital transformation
+
+===== CUSTOMER OVERVIEW =====
+
+Agency: Bay State Department of Social Services (Bay State DSS)
+State: Bay State (fictional state, New England region)
+Primary sponsor: Deputy Commissioner for Eligibility Operations
+IT decision maker: Chief Information Officer (CIO)
+Annual budget authority: Approx. $2.1M for this initiative
+
+Programs administered:
+- SNAP (Supplemental Nutrition Assistance Program) — 280,000 active cases
+- Medicaid / MassHealth — 420,000 active cases
+- Unemployment Insurance — 95,000 active cases
+- Emergency Assistance (EA) — 18,000 active cases
+
+===== THE PROBLEM =====
+
+Bay State DSS employs 1,200 benefits eligibility workers across 14 regional offices.
+Each worker handles 45-55 cases per week. The agency has documented the following pain points:
+
+1. POLICY MANUAL COMPLEXITY
+   Workers must consult a 412-page SNAP policy manual, a 380-page Medicaid eligibility
+   manual, and a 290-page UI policy guide — totaling over 1,000 pages of policy that
+   changes 6-8 times per year. Workers report spending 30-40% of case time searching policy.
+
+2. CASE FILE COMPLEXITY
+   The legacy BEACON case management system was built in 2003. It requires workers to
+   navigate 12+ screens to get a complete picture of a case. Average case review time
+   is 47 minutes. Agency target is 20 minutes.
+
+3. DETERMINATION ERRORS
+   Current error rate on determinations (identified through QA audits) is 8.3%.
+   State is under a federal corrective action plan from USDA FNS. Must reduce
+   errors to below 3% within 18 months to avoid federal sanctions.
+
+4. NEW WORKER RAMP-UP
+   New workers take 6 months to reach full proficiency due to policy complexity.
+   Agency loses 22% of new hires in first 90 days. Training backlog is 4 months long.
+
+5. CITIZEN WAIT TIMES
+   Average wait time for initial eligibility determination is 23 days against a
+   federal mandate of 30 days (at risk of being exceeded given caseload growth).
+
+===== PROPOSED SOLUTION =====
+
+AI Benefits Assistant — an AI-powered tool embedded in the worker's existing workflow
+that provides:
+- Policy Q&A with citations (ask a question, get an answer with a link to the source)
+- Case file summarization (summarize a case in 90 seconds)
+- Eligibility pre-check (flag potential determination errors before submission)
+- Audit trail (immutable log of all AI interactions for supervisor QA)
+
+NOT a citizen-facing chatbot. NOT automated determinations.
+Tool augments human workers — the worker makes every decision.
+
+===== TECHNICAL ENVIRONMENT =====
+
+Existing systems:
+- BEACON (legacy case management, 2003, IBM WebSphere) — no documented API
+- Microsoft 365 / SharePoint (document management)
+- Azure Active Directory (identity, SAML 2.0)
+- Citrix virtual desktops (workers access all systems via Citrix)
+- SQL Server 2016 (reports database, read-only access available)
+
+Cloud posture:
+- Azure enterprise agreement in place (not Azure Government — needs upgrade)
+- No AWS or GCP presence
+- Some SaaS: Salesforce (for grants management, unrelated to benefits)
+
+Compliance requirements:
+- FedRAMP Moderate minimum (state policy for cloud services)
+- HIPAA (Medicaid data)
+- Privacy Act of 1974 (federal records)
+- ADA Section 508 (accessibility)
+- IRS Publication 1075 (if federal tax data used)
+- State data classification policy: all citizen PII is "Category 3" (highest sensitivity)
+
+===== CONSTRAINTS =====
+
+Political:
+- SEIU Local 509 represents eligibility workers — active union, skeptical of AI
+  replacing jobs. Must be engaged early and positioned as "assistance not replacement."
+- Governor's office has made "government modernization" a priority — this is politically
+  aligned but also means timeline pressure and visibility.
+- Two prior AI pilots at other state agencies failed publicly:
+  1. DMV chatbot (2022) — shut down after giving wrong information to citizens
+  2. DCF predictive risk tool (2023) — paused after advocacy group criticism re: bias
+
+Budget:
+- Approved budget: $1.8M over 2 years (Year 1: $1.1M, Year 2: $700K)
+- Must use state procurement vehicles — new vendors require 4-6 week procurement
+
+Timeline:
+- Deputy Commissioner wants MVP for 50 workers in production within 6 months
+- FedRAMP corrective action plan deadline: 18 months for error rate improvement
+- Election cycle: current administration runs through November 2026 — project must
+  show results before then
+
+AI maturity:
+- No production AI systems at the agency
+- CIO is supportive but not technical — needs clear, plain-language briefings
+- Several data scientists in the IT department (2 FTEs) who could support the project
+
+===== SUCCESS DEFINITION =====
+
+At 90 days post-launch:
+- Case processing time reduced from 47 min to under 25 min (pilot group)
+- Worker satisfaction score > 3.5/5 on tool usefulness
+- AI answer accuracy > 95% (policy Q&A)
+- Zero incidents of AI recommendation leading to incorrect determination
+
+At 12 months:
+- Determination error rate below 5% (on track toward 3% target)
+- All 1,200 workers onboarded
+- New worker ramp-up time reduced to < 3 months
+
+===== DATA ASSETS =====
+
+Available:
+- SNAP policy manual (PDF, 412 pages, updated 6x/year)
+- Medicaid eligibility manual (PDF, 380 pages, updated 8x/year)
+- UI policy guide (PDF, 290 pages, updated 4x/year)
+- Prior determination letters (scanned PDFs, 180K/year — contains PII, needs anonymization)
+- BEACON SQL Server read-only reports DB (limited fields, no real-time case data)
+- Worker Q&A logs from existing help desk (unstructured, could be mined for training)
+
+Not available without development:
+- Real-time BEACON case data (needs API development — 3-6 months per IT estimate)
+- Federal USDA/CMS data feeds (requires data sharing agreements)
+
+===== KEY STAKEHOLDERS =====
+
+Champion: Deputy Commissioner for Eligibility Operations (budget holder, political sponsor)
+Technical: CIO (approver), IT Director (implementer)
+End users: Eligibility workers (primary), Case supervisors (secondary)
+Compliance: State CISO, Privacy Officer, Inspector General (audit trail)
+External: Union (SEIU Local 509), USDA FNS (federal oversight), CMS (Medicaid oversight)

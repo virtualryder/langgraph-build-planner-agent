@@ -1,0 +1,118 @@
+GOVERNMENT AI DELIVERY ESTIMATION GUIDE
+Source: Internal delivery benchmarks, FDE practice (2023-2024)
+Applicable to: State and federal government AI/ML engagements
+
+===== SPRINT VELOCITY BENCHMARKS =====
+
+Government engagements typically run 20-30% slower than commercial engagements due to:
+- Procurement cycles: New tools/licenses take 4-6 weeks minimum
+- ATO documentation: Every sprint produces compliance artifacts
+- Change management: Government workers need more onboarding time
+- IT department approval cycles: Security review for every integration
+- Government holidays and fiscal year constraints
+
+Typical team velocities (story points per 2-week sprint):
+- Small team (3-4 engineers): 20-30 points/sprint
+- Medium team (5-6 engineers): 35-50 points/sprint
+- Velocity drops 30-40% in sprint 0 (setup) and final sprint (hardening/UAT)
+
+===== PHASE TIMELINE ESTIMATES =====
+
+SPRINT 0 — FOUNDATION (Always 2 weeks, non-negotiable)
+Time allocation:
+- Environment setup and access: 40%
+- Blocking assumption validation: 30%
+- Stakeholder alignment and kickoff: 20%
+- Documentation and tooling: 10%
+
+Critical Sprint 0 deliverables:
+- All team members have access to agency systems
+- API availability confirmed or fallback approach selected
+- ATO inheritance path confirmed with CISO
+- Union engagement initiated (government only)
+- Project charter signed
+
+FEATURE SPRINTS — CORE DELIVERY
+RAG pipeline (ingest + retrieval + Q&A): 3-4 sprints (6-8 weeks)
+  - Document ingestion and chunking: 1 sprint
+  - Vector search and retrieval: 1 sprint
+  - Q&A with citations UI: 1-2 sprints
+
+API integration (legacy system): 2-4 sprints (4-8 weeks)
+  - Depends entirely on API readiness. Add 1-2 sprints if API must be built.
+  - CSV fallback: 1 sprint
+  - Real API: 2-3 sprints (assuming agency IT is responsive)
+
+Worker UI (simple): 2-3 sprints (4-6 weeks)
+  - Wireframes and approval: 0.5 sprint
+  - Core UI implementation: 1 sprint
+  - SSO integration: 0.5 sprint
+  - Accessibility (508): 0.5 sprint
+
+HARDENING SPRINT (Always 1 sprint, 2 weeks)
+- Performance testing: P95 latency, load testing with realistic query volumes
+- Security scanning: SAST, dependency vulnerability scan
+- UAT with real users: Minimum 10 users, 2-week testing window
+- ATO documentation completion
+
+GO-LIVE SPRINT (1-2 weeks)
+- Phased rollout (never big-bang in government)
+- Training delivery
+- Hypercare (on-site support for first 2 weeks)
+
+===== TEAM COMPOSITION COST ESTIMATES =====
+
+FULLY-LOADED ANNUAL RATES (contractor/consulting, government sector)
+- Principal AI Architect: $250,000-$350,000/year
+- Senior AI/ML Engineer: $200,000-$280,000/year
+- Senior Backend Engineer: $180,000-$240,000/year
+- Frontend Engineer: $150,000-$200,000/year
+- DevSecOps Engineer: $180,000-$250,000/year
+- Product Manager (government experience): $160,000-$220,000/year
+- Change Management Lead: $140,000-$180,000/year
+- Solution Architect: $220,000-$300,000/year
+
+For budget estimation, use $200,000/FTE/year as a blended rate for planning.
+
+===== PROCUREMENT TIMELINES =====
+
+New vendor (not on state contract vehicle): 6-8 weeks
+Vendor on state IT contract vehicle: 2-4 weeks
+Federal GSA Schedule: 1-2 weeks
+Azure/Microsoft (existing enterprise agreement extension): 1-2 weeks
+Open source tools: 1-3 days (security review required)
+
+===== ATO TIMELINE ESTIMATES =====
+
+Full ATO (new system, new cloud): 12-24 months
+ATO inheritance from FedRAMP P-ATO (same agency, same cloud): 60-90 days
+ATO inheritance (different agency, reciprocity): 90-180 days
+Interim ATO (I-ATO) for pilot: 30-45 days (limited scope, time-limited)
+Continuous ATO with pre-approved cloud services: 30-60 days
+
+RECOMMENDATION: Always use pre-authorized services (FedRAMP P-ATO holders) and
+pursue inheritance, not a new ATO. New ATOs kill project timelines.
+
+===== RISK CONTINGENCY GUIDELINES =====
+
+Add to timeline estimates:
+- BEACON API not ready: +8-12 weeks
+- ATO inheritance rejected by state CISO: +12-16 weeks
+- Union opposition requiring re-design: +4-8 weeks
+- Data quality issues in source documents: +2-4 weeks
+- Procurement delays: +4-6 weeks
+
+Budget contingency:
+- Known unknowns (API, ATO, procurement): +15% of total project budget
+- Unknown unknowns: +10% of total project budget
+- TOTAL: Build 25% contingency into any government AI budget estimate
+
+===== COMMON GOVERNMENT AI FAILURE MODES (ranked by frequency) =====
+
+1. API dependency not validated before project commit (affects 73% of projects)
+2. ATO process started too late — running in sequence, not parallel (68%)
+3. Union/workforce engagement skipped or treated as afterthought (54%)
+4. Data quality worse than expected — manual remediation required (61%)
+5. Policy updates not automated — RAG goes stale (47%)
+6. Change management underfunded — functional system with 0% adoption (41%)
+7. Vendor lock-in — agency can't maintain system after contractor leaves (38%)

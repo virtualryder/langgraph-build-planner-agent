@@ -1,0 +1,92 @@
+REFERENCE ARCHITECTURE: Azure OpenAI + Custom RAG for Government
+Pattern: Government AI Assistant with FedRAMP Compliance
+Source: Microsoft Azure Government Architecture Center
+
+OVERVIEW
+This pattern deploys a Retrieval-Augmented Generation (RAG) system for government agencies
+using Azure OpenAI Service within Azure Government Cloud, achieving FedRAMP High authorization
+through inheritance from Microsoft's existing authorization.
+
+ARCHITECTURE COMPONENTS
+
+1. COMPUTE & ORCHESTRATION
+   - Azure Kubernetes Service (AKS) Government — container orchestration
+   - Azure API Management — rate limiting, authentication, API gateway
+   - FastAPI (Python) — lightweight, high-performance REST API framework
+   - LangChain / LangGraph — agent orchestration and chain-of-thought
+
+2. AI/ML SERVICES
+   - Azure OpenAI Service (Government) — GPT-4o for inference
+     * Available in USGov Virginia and USGov Arizona regions
+     * FedRAMP High authorized
+     * Business Associate Agreement (BAA) available for HIPAA workloads
+     * Token pricing: ~$0.03/1K tokens (GPT-4o input), ~$0.06/1K tokens (output)
+   - Azure AI Search — vector search and full-text hybrid search
+     * FedRAMP High authorized
+     * Supports semantic ranking with Azure OpenAI embeddings
+     * Estimated cost: $250/month for 2M documents, 10K queries/day
+   - Azure Document Intelligence — PDF parsing, OCR
+     * FedRAMP Moderate authorized
+     * Processes up to 500 pages/minute
+
+3. DATA STORAGE
+   - Azure Blob Storage (Government) — document storage, FedRAMP High
+   - Azure SQL Database (Government) — structured data, FedRAMP High
+   - Azure Cache for Redis — session caching, rate limiting
+
+4. IDENTITY & ACCESS
+   - Azure Active Directory (Entra ID) — identity provider
+   - SAML 2.0 / OIDC — SSO integration with existing agency IdP
+   - Azure Key Vault — secrets management, encryption keys
+   - Managed Identities — service-to-service authentication (no passwords)
+
+5. SECURITY & COMPLIANCE
+   - Azure Policy — enforce compliance guardrails
+   - Microsoft Defender for Cloud — threat detection
+   - Azure Monitor + Log Analytics — audit logging
+   - Azure Private Endpoints — no public internet exposure for data services
+   - Customer-Managed Keys (CMK) — data encryption at rest
+
+6. FRONTEND
+   - React (TypeScript) — worker-facing UI
+   - Azure Static Web Apps or App Service — hosting
+   - Citrix-compatible web app (no special client required)
+
+COMPLIANCE POSTURE
+- FedRAMP High: Azure Government cloud services carry Microsoft's P-ATO
+- State ATO: Typically inherited from FedRAMP P-ATO — requires state CISO review
+  * Typical timeline: 60-90 days for inheritance vs. 12-18 months for new ATO
+- HIPAA: BAA available from Microsoft for covered services
+- Data Residency: All data remains in US government regions (USGov Virginia/Arizona)
+
+ESTIMATED COSTS (Annual, 500 users)
+- Azure OpenAI (GPT-4o): $24,000-$60,000/year (depending on query volume)
+- Azure AI Search: $3,000-$6,000/year
+- Azure Kubernetes Service: $12,000-$24,000/year
+- Azure Storage, monitoring, networking: $6,000-$12,000/year
+- Azure Active Directory P2: $6/user/month = $36,000/year
+- TOTAL INFRASTRUCTURE: $81,000-$138,000/year
+- Add 30-40% for implementation, support: $105,000-$193,000/year
+
+TYPICAL DELIVERY TIMELINE
+- Sprint 0 (2 weeks): Environment, ATO path, BEACON API clarification
+- Sprint 1-2 (4 weeks): RAG pipeline, document ingestion, policy Q&A
+- Sprint 3-4 (4 weeks): Case integration, summarization
+- Sprint 5-6 (4 weeks): Eligibility pre-check, worker UI
+- Sprint 7-8 (4 weeks): Hardening, UAT, ATO documentation
+- TOTAL: 18-20 weeks for production-ready system
+
+TEAM COMPOSITION (Minimum Viable)
+- 1x AI/ML Engineer (RAG pipeline, LLM integration) — $180K-$240K/year
+- 1x Backend Engineer (API, BEACON integration) — $160K-$220K/year
+- 0.5x Frontend Engineer — $80K-$110K/year
+- 0.5x DevSecOps Engineer — $90K-$120K/year
+- 0.25x Solution Architect — $60K-$80K/year
+- 0.5x Product Manager — $70K-$90K/year
+
+KNOWN RISKS AND MITIGATIONS
+1. Token costs at scale: Implement context caching, prompt compression, query deduplication
+2. Response latency: Target P95 < 3s via async processing, streaming responses
+3. RAG accuracy: Implement confidence scoring, fallback to keyword search below threshold
+4. BEACON integration: Design for CSV export fallback from day 1
+5. ATO timing: Begin ATO documentation in Sprint 0, run in parallel with development

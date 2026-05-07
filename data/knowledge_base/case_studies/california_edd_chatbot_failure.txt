@@ -1,0 +1,73 @@
+CASE STUDY (FAILURE): California EDD AI Claims Assistant
+Source: California State Auditor Report 2023-130, December 2023
+
+AGENCY: California Employment Development Department (EDD)
+PROJECT: Automated Claims Assistant — conversational AI for UI claimants
+LAUNCHED: October 2022
+SHUT DOWN: March 2023 (5 months)
+COST: $43.2M (including $31M in contracted AI vendor fees)
+
+WHAT HAPPENED
+EDD deployed a conversational AI assistant to handle unemployment insurance claims
+questions from citizens, hoping to reduce call center volume by 40%.
+
+FAILURE SUMMARY
+- Chatbot gave incorrect information about eligibility in 23% of sampled conversations
+- 140,000 claimants received wrong information about certification deadlines
+  * 8,200 had benefits interrupted because they followed the chatbot's incorrect guidance
+- System had no confidence display — showed uncertain answers as equally confident
+- No human escalation path — claimants who got wrong info had no easy way to correct it
+- $31M vendor fee included no SLAs on accuracy — vendor was paid regardless of accuracy
+- State Auditor found "the agency deployed a production AI system without adequate
+  accuracy testing" — recommended 12-month pilot before any citizen-facing deployment
+
+ROOT CAUSES IDENTIFIED IN AUDIT
+
+1. WRONG USE CASE: Citizen-facing AI for benefits claims is high-stakes, high-complexity.
+   The chatbot was asked to explain complex eligibility rules to vulnerable populations.
+   Eligibility workers (internal users) are a better first deployment — they can catch errors.
+
+2. NO ACCURACY BASELINE: Vendor demo showed 92% accuracy on a curated test set.
+   Production accuracy on real user questions: 71%. No contractual accuracy SLA.
+
+3. NO HUMAN IN THE LOOP: The system was designed to deflect calls, not augment humans.
+   When it gave wrong information, there was no human who could catch the error.
+
+4. DATA STALENESS: Policy documents were updated monthly but the AI knowledge base
+   was refreshed quarterly. Workers used outdated policy for 3-month periods.
+
+5. VENDOR ACCOUNTABILITY: Vendor contract was structured as "AI platform license" —
+   no accountability for accuracy, no performance SLAs, no penalty for errors.
+
+IMPACT ON SUBSEQUENT CALIFORNIA AI PROJECTS
+Following the EDD failure, California issued Executive Order N-12-23 requiring:
+- All citizen-facing AI must complete 12-month internal pilot first
+- Accuracy SLAs required in all AI vendor contracts (minimum 95% for high-stakes decisions)
+- Human escalation path mandatory for any AI handling benefits-related questions
+- Independent accuracy audit required before production deployment
+
+LESSONS FOR GOVERNMENT AI PRACTITIONERS
+
+1. INTERNAL USERS BEFORE CITIZENS: Start with eligibility workers (internal users who
+   can catch errors), not with citizens (who can't distinguish AI error from policy).
+
+2. CONTRACTUAL ACCURACY SLAS: Any AI vendor must contractually guarantee accuracy.
+   "Best effort" language in contracts will result in 71% accuracy in production.
+
+3. CONFIDENCE DISPLAY IS SAFETY: If the AI is uncertain, it must say so.
+   A system that presents uncertain answers confidently will cause harm.
+
+4. HUMAN ESCALATION IS NOT OPTIONAL: Every AI interaction must have a "talk to a human"
+   path that is easy to find and fast to reach.
+
+5. STALENESS KILLS TRUST: Policy changes must flow into the knowledge base within 48 hours,
+   not quarterly. Build the automated refresh pipeline on day 1.
+
+6. PILOT BEFORE PRODUCTION: 12-month pilot is now California law. Other states will follow.
+   Build pilot methodology into project plan from the start.
+
+RELEVANCE TO CURRENT ENGAGEMENT
+Any state government AI project will face scrutiny through the lens of the EDD failure.
+Expect: questions about accuracy testing methodology, vendor SLAs, human override capability,
+data freshness process, and what happens when the AI is wrong.
+Prepare documented answers to these questions before the first stakeholder presentation.

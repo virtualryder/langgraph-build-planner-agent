@@ -1,0 +1,74 @@
+CASE STUDY: Colorado PEAK AI Benefits Assistant
+Source: National Association of State CIOs (NASCIO), 2024 State IT Recognition Award
+
+AGENCY: Colorado Department of Human Services (CDHS)
+PROGRAM: PEAK (Program Eligibility and Application Kit) AI Assistant
+GO-LIVE: January 2024
+STATUS: Production — 800 workers in 64 counties
+
+THE PROBLEM
+Colorado CDHS processed 1.2M benefits applications annually across SNAP, Medicaid,
+TANF, and Child Care Assistance. Eligibility workers averaged 51 minutes per case.
+Error rate was 9.1%. Federal corrective action plan in progress.
+
+THE SOLUTION
+AI assistant integrated into PEAK case management system. Workers query in plain language.
+System searches 3,400 policy documents and returns answers with citations.
+Case summarization reduces review time by extracting structured data from case records.
+
+ARCHITECTURE
+- Azure OpenAI Service (FedRAMP Moderate at launch, upgraded to High in Q3 2024)
+- Azure AI Search with hybrid search (keyword + semantic vector)
+- Azure Government Cloud (East US 2, USGov Virginia for failover)
+- React frontend embedded in PEAK via iframe
+- REST API built on FastAPI, deployed on Azure Container Apps
+- SAML 2.0 SSO integration with Azure AD
+- All case data processed in Azure Government — no data leaves Colorado state tenant
+
+RESULTS (12 months post-launch)
+- Case processing time: 51 min → 32 min (38% reduction) — TARGET WAS 35%
+- Determination error rate: 9.1% → 4.2% — ON TRACK to hit <3% by month 18
+- New worker ramp-up: 5 months → 7 weeks
+- Worker satisfaction: 4.2/5.0 (measured quarterly)
+- Policy Q&A accuracy: 96.3% (tested against expert panel)
+- Zero incidents of AI recommendation leading to incorrect determination
+
+WHAT WORKED
+1. Union engagement from day 1: SEIU was invited to co-design sessions in week 2.
+   Positioned as "AI gives workers superpowers, not replaces workers." Union endorsed.
+2. Confidence thresholds: Any answer below 85% confidence shows "I'm not certain —
+   please verify with policy team." This built trust with workers.
+3. Citations mandatory: Every answer links to source document and page number.
+   Workers learned to trust the system because they could verify answers.
+4. Sprint 0 was real: Spent 3 weeks validating PEAK API access before writing any code.
+   PEAK API team confirmed 8-week build timeline — they were right.
+5. Phased rollout: 50 workers in Denver County first. 6 weeks of real usage before
+   expanding. Identified 12 bugs that would have been catastrophic at full scale.
+
+WHAT DIDN'T WORK
+1. PDF policy parsing: Initial OCR quality for older scanned PDFs was poor.
+   Spent 3 extra weeks cleaning up 890 legacy documents. Budget overrun: $47K.
+2. Real-time data lag: PEAK API runs async batch updates every 4 hours.
+   Workers confused when AI showed older case data than their screen.
+   Fix: Added "Data as of [timestamp]" to all case summaries.
+3. HIPAA BAA delay: Medicaid pilot delayed 6 weeks because BAA negotiation took longer
+   than expected. Non-Medicaid cases went live on schedule.
+
+LESSONS LEARNED FOR SIMILAR ENGAGEMENTS
+1. Never assume the legacy case management API exists. Colorado's PEAK API was built
+   in 2019. Most states' systems have no API — budget 3-6 months.
+2. Data freshness is a feature, not an afterthought. Workers notice stale data.
+3. Confidence display builds trust. Don't hide uncertainty — show it.
+4. Union engagement before demo, not after. Show the union the tool before anyone else.
+5. ATO is a project management problem, not a technical problem. Assign an ATO PM.
+
+COST SUMMARY (Year 1 actual)
+- Implementation (external contractor): $890,000
+- Azure infrastructure: $124,000
+- Change management / training: $67,000
+- Internal CDHS IT: 2.5 FTEs, $320,000 fully loaded
+- TOTAL YEAR 1: $1,401,000
+- Year 2 run-rate: $340,000/year (infrastructure + maintenance)
+
+CONTACT FOR REFERENCE CHECK
+Colorado CDHS OCIO — available for peer reference calls (confirmed by NASCIO)
